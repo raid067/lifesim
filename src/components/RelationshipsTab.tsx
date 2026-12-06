@@ -20,12 +20,14 @@ interface RelationshipsTabProps {
       | 'propose'
       | 'have_child'
       | 'breakup'
+      | 'reconcile'
       | 'walk_pet'
       | 'pet_treat'
       | 'vet_visit'
   ) => void;
   onDatingApp: () => void;
   onAdoptPet: () => void;
+  onAdoptChild: () => void;
 }
 
 export const RelationshipsTab: React.FC<RelationshipsTabProps> = ({
@@ -35,6 +37,7 @@ export const RelationshipsTab: React.FC<RelationshipsTabProps> = ({
   onInteract,
   onDatingApp,
   onAdoptPet,
+  onAdoptChild,
 }) => {
   const [selectedNpcId, setSelectedNpcId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'tree'>('list');
@@ -89,6 +92,14 @@ export const RelationshipsTab: React.FC<RelationshipsTabProps> = ({
           >
             <PawPrint className="w-3.5 h-3.5" />
             {state.criminalRecord ? 'Pet Blocked (Record)' : 'Adopt Pet ($300)'}
+          </button>
+          <button
+            type="button"
+            disabled={state.age < 21 || state.finance.cash < 5000 || state.criminalRecord}
+            onClick={onAdoptChild}
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            Adopt Child ($5k)
           </button>
         </div>
 
@@ -305,6 +316,16 @@ export const RelationshipsTab: React.FC<RelationshipsTabProps> = ({
                   className="col-span-2 min-h-[40px] px-3 rounded-xl text-xs font-semibold bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] cursor-pointer"
                 >
                   Move In Together
+                </button>
+              )}
+
+              {selectedNpc.role === 'Ex' && (
+                <button
+                  type="button"
+                  onClick={() => onInteract(selectedNpc.id, 'reconcile')}
+                  className="col-span-2 min-h-[40px] px-3 rounded-xl text-xs font-semibold bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600/25 cursor-pointer"
+                >
+                  Ask to Get Back Together
                 </button>
               )}
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  adoptChild,
   advanceTurn,
   applyForJob,
   applyGodModeNpc,
@@ -28,6 +29,8 @@ import {
   networkAtWork,
   performActivity,
   raiseBusinessRoundOrIpo,
+  renovateProperty,
+  repairVehicle,
   repayDebt,
   resignFromJob,
   resolveMiniGameResult,
@@ -36,6 +39,7 @@ import {
   sellLuxuryItem,
   sellProperty,
   sellVehicle,
+  setWillBeneficiary,
   skipSchool,
   studyHarder,
   takePersonalLoan,
@@ -386,6 +390,10 @@ export default function App() {
                   commitTransition(trainSkill(activeState, skillId));
                   playSfx('positive', settings.soundEnabled);
                 }}
+                onFameAction={(action) => {
+                  commitTransition(performActivity(activeState, action));
+                  playSfx('positive', settings.soundEnabled);
+                }}
               />
             </div>
           )}
@@ -458,6 +466,18 @@ export default function App() {
                   commitTransition(contribute401k(activeState, amount));
                   playSfx('cash', settings.soundEnabled);
                 }}
+                onRenovateProperty={(propId) => {
+                  commitTransition(renovateProperty(activeState, propId));
+                  playSfx('cash', settings.soundEnabled);
+                }}
+                onRepairVehicle={(vehId) => {
+                  commitTransition(repairVehicle(activeState, vehId));
+                  playSfx('cash', settings.soundEnabled);
+                }}
+                onSetWill={(beneficiary) => {
+                  commitTransition(setWillBeneficiary(activeState, beneficiary));
+                  playSfx('tap', settings.soundEnabled);
+                }}
               />
             </div>
           )}
@@ -478,6 +498,10 @@ export default function App() {
                 }}
                 onAdoptPet={() => {
                   commitTransition(performActivity(activeState, 'adopt_pet'));
+                  playSfx('positive', settings.soundEnabled);
+                }}
+                onAdoptChild={() => {
+                  commitTransition(adoptChild(activeState));
                   playSfx('positive', settings.soundEnabled);
                 }}
               />

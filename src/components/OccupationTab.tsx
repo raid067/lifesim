@@ -28,6 +28,7 @@ interface OccupationTabProps {
   onFoundBusiness: (name: string, industry: BusinessIndustry, capital: number) => void;
   onBusinessRound: (action: 'vc_round' | 'ipo') => void;
   onTrainSkill: (skillId: SkillId) => void;
+  onFameAction: (action: 'fame_book' | 'fame_commercial' | 'fame_talkshow' | 'fame_photoshoot') => void;
 }
 
 const SCHOOL_CLUBS = ['Track Team', 'Chess Club', 'Drama Club', 'Student Council', 'Debate Team', 'Coding Club'];
@@ -57,6 +58,7 @@ export const OccupationTab: React.FC<OccupationTabProps> = ({
   onFoundBusiness,
   onBusinessRound,
   onTrainSkill,
+  onFameAction,
 }) => {
   const [subTab, setSubTab] = useState<'career' | 'education' | 'business' | 'skills'>(() =>
     state.education.enrolled && state.career.track === 'Unemployed' ? 'education' : 'career'
@@ -66,6 +68,8 @@ export const OccupationTab: React.FC<OccupationTabProps> = ({
   const [bizIndustry, setBizIndustry] = useState<BusinessIndustry>('AI Lab & Models');
   const [bizCapital, setBizCapital] = useState(25000);
   const [careerFilter, setCareerFilter] = useState<'all' | 'special' | 'standard'>('all');
+  const [interviewJob, setInterviewJob] = useState<{ id: string; title: string; employer: string } | null>(null);
+  const [interviewFeedback, setInterviewFeedback] = useState<string | null>(null);
 
   const filteredJobs = CAREER_CATALOG.filter((j) => {
     if (careerFilter === 'special') return j.isSpecial;
@@ -297,6 +301,39 @@ export const OccupationTab: React.FC<OccupationTabProps> = ({
             )}
           </div>
 
+          {/* Fame Actions when Famous */}
+          {state.stats.fame >= 25 && (
+            <div className="bg-[var(--bg-surface)] border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold">Fame &amp; Press</h3>
+                  <p className="text-xs text-[var(--text-muted)]">Monetize your {state.stats.fame}% Fame with media appearances.</p>
+                </div>
+                <span className="text-xs font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
+                  Fame {state.stats.fame}%
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" onClick={() => onFameAction('fame_book')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] cursor-pointer">
+                  <div className="text-xs font-bold">Write Book</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Royalties · +Fame</div>
+                </button>
+                <button type="button" onClick={() => onFameAction('fame_commercial')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] cursor-pointer">
+                  <div className="text-xs font-bold">Commercial</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Big payout</div>
+                </button>
+                <button type="button" onClick={() => onFameAction('fame_talkshow')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] cursor-pointer">
+                  <div className="text-xs font-bold">Talk Show</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">+8 Fame · Viral</div>
+                </button>
+                <button type="button" onClick={() => onFameAction('fame_photoshoot')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] cursor-pointer">
+                  <div className="text-xs font-bold">Photo Shoot</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">+Fame &amp; Looks</div>
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Job Market */}
           <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -355,7 +392,10 @@ export const OccupationTab: React.FC<OccupationTabProps> = ({
                     <button
                       type="button"
                       disabled={!eligible}
-                      onClick={() => onApplyJob(job.id)}
+                      onClick={() => {
+                        setInterviewFeedback(null);
+                        setInterviewJob({ id: job.id, title: job.title, employer: job.employer });
+                      }}
                       className="w-full min-h-[38px] rounded-lg text-xs font-semibold bg-[var(--bg-subtle)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-fg)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       {eligible ? 'Apply & Interview' : 'Requirements Not Met'}
@@ -735,6 +775,82 @@ export const OccupationTab: React.FC<OccupationTabProps> = ({
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {interviewJob && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-primary)]">
+                Job Interview · {interviewJob.employer}
+              </div>
+              <h3 className="text-base font-extrabold mt-0.5">{interviewJob.title}</h3>
+              <p className="text-xs text-[var(--text-secondary)] mt-2">
+                &ldquo;Why should we hire you for the {interviewJob.title} role, and how do you handle pressure?&rdquo;
+              </p>
+            </div>
+
+            {interviewFeedback ? (
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{interviewFeedback}</p>
+                <button
+                  type="button"
+                  onClick={() => setInterviewJob(null)}
+                  className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = interviewJob.id;
+                    setInterviewJob(null);
+                    onApplyJob(id);
+                  }}
+                  className="w-full text-left px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-fg)] text-xs font-semibold cursor-pointer"
+                >
+                  &ldquo;I stay calm under pressure, deliver measurable results, and elevate the whole team.&rdquo;
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (state.stats.charisma >= 45 || Math.random() > 0.45) {
+                      const id = interviewJob.id;
+                      setInterviewJob(null);
+                      onApplyJob(id);
+                    } else {
+                      setInterviewFeedback('The hiring manager felt your answer lacked confidence and passed on your application.');
+                    }
+                  }}
+                  className="w-full text-left px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-fg)] text-xs font-semibold cursor-pointer"
+                >
+                  &ldquo;I mostly just need a steady paycheck, though I learn fast.&rdquo;
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInterviewFeedback('You told the interviewer you hate mornings and walked out. Application rejected.')}
+                  className="w-full text-left px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-rose-600 hover:text-white text-xs font-semibold cursor-pointer"
+                >
+                  &ldquo;Honestly, I hate mornings and won&apos;t work weekends.&rdquo;
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInterviewJob(null)}
+                  className="w-full py-2 rounded-xl text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

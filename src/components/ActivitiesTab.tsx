@@ -23,6 +23,7 @@ export const ActivitiesTab: React.FC<ActivitiesTabProps> = ({
 }) => {
   const [emigrateCode, setEmigrateCode] = useState(COUNTRIES[0].code);
   const [selectedHobby, setSelectedHobby] = useState(state.hobby?.name ?? HOBBY_OPTIONS[0]);
+  const [surgeryType, setSurgeryType] = useState('Rhinoplasty');
   const [socialPlatform, setSocialPlatform] = useState<'BitTok' | 'InstaLife' | 'YouStream'>(
     state.socialMedia?.platform ?? 'BitTok'
   );
@@ -34,6 +35,8 @@ export const ActivitiesTab: React.FC<ActivitiesTabProps> = ({
   const [modChoiceB, setModChoiceB] = useState('Walk away cautiously');
 
   const illnesses = state.illnesses ?? [];
+  const addictions = state.addictions ?? [];
+  const licenses = state.licenses ?? { driver: false, boating: false, pilot: false };
   const social = state.socialMedia;
   const gymUsed = (state.yearlyActivityCooldowns ?? []).includes('gym');
   const dietUsed = (state.yearlyActivityCooldowns ?? []).includes('diet');
@@ -60,26 +63,65 @@ export const ActivitiesTab: React.FC<ActivitiesTabProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Prison Alert Bar when incarcerated */}
+      {/* Prison Yard when incarcerated */}
       {state.prisonYearsLeft > 0 && (
         <div className="bg-[var(--bg-surface)] border border-rose-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-rose-600 dark:text-rose-400">
-                Incarcerated · {state.prisonSecurity} Security
+                Prison Yard · {state.prisonSecurity} Security
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
-                {state.prisonYearsLeft} years remaining on your sentence. Attempt a prison riot/escape or serve your time.
+                {state.prisonYearsLeft} years left
+                {state.prisonGang ? ` · Gang: ${state.prisonGang}` : ''}
+                {typeof state.prisonNotoriety === 'number' ? ` · Notoriety: ${state.prisonNotoriety}%` : ''}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onTriggerMiniGame('prison_escape')}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer whitespace-nowrap"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer whitespace-nowrap"
             >
-              Attempt Prison Escape
+              Attempt Escape
             </button>
           </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onClick={() => onActivity('prison_workout')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] cursor-pointer">
+              <div className="text-xs font-bold">Yard Workout</div>
+              <div className="text-[11px] text-[var(--text-muted)]">+Health &amp; Respect</div>
+            </button>
+            <button type="button" disabled={Boolean(state.prisonGang)} onClick={() => onActivity('prison_gang')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-45 cursor-pointer">
+              <div className="text-xs font-bold">{state.prisonGang ? state.prisonGang : 'Join a Gang'}</div>
+              <div className="text-[11px] text-[var(--text-muted)]">Protection · Risk</div>
+            </button>
+            <button type="button" onClick={() => onActivity('prison_riot')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] cursor-pointer">
+              <div className="text-xs font-bold">Start Riot</div>
+              <div className="text-[11px] text-[var(--text-muted)]">High stakes</div>
+            </button>
+            <button type="button" disabled={state.finance.cash < 2500} onClick={() => onActivity('prison_appeal')} className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-45 cursor-pointer">
+              <div className="text-xs font-bold">File Appeal</div>
+              <div className="text-[11px] text-[var(--text-muted)]">$2,500 · Lawyer</div>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Active Addictions Alert */}
+      {addictions.length > 0 && (
+        <div className="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Active Addiction</div>
+            <div className="text-sm font-bold">{addictions.join(' · ')}</div>
+            <div className="text-xs text-[var(--text-secondary)]">Check into Rehab to recover before it harms your health.</div>
+          </div>
+          <button
+            type="button"
+            disabled={state.finance.cash < 1200}
+            onClick={() => onActivity('rehab')}
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-45 cursor-pointer"
+          >
+            Go to Rehab ($1,200)
+          </button>
         </div>
       )}
 
@@ -132,9 +174,64 @@ export const ActivitiesTab: React.FC<ActivitiesTabProps> = ({
             <div className="text-sm font-bold">Psychiatrist</div>
             <div className="text-xs text-[var(--text-muted)]">{state.age < 12 ? 'Age 12+' : 'Therapy · $180'}</div>
           </button>
-          <button type="button" disabled={state.finance.cash < 7500 || state.age < 18} onClick={() => onActivity('plastic_surgery')} className="col-span-2 sm:col-span-3 p-3 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-60 disabled:bg-[var(--bg-subtle)]/50 cursor-pointer">
-            <div className="text-sm font-bold">Plastic Surgery</div>
-            <div className="text-xs text-[var(--text-muted)]">Age 18+ · $7,500 · Boosts Looks</div>
+          <div className="col-span-2 sm:col-span-3 flex gap-2">
+            <select
+              value={surgeryType}
+              onChange={(e) => setSurgeryType(e.target.value)}
+              aria-label="Plastic surgery procedure"
+              className="px-3 py-2 rounded-xl text-xs bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
+            >
+              <option value="Rhinoplasty">Rhinoplasty</option>
+              <option value="Liposuction">Liposuction</option>
+              <option value="Facelift">Facelift</option>
+              <option value="Botox">Botox</option>
+            </select>
+            <button
+              type="button"
+              disabled={state.finance.cash < 7500 || state.age < 18}
+              onClick={() => onActivity('plastic_surgery', surgeryType)}
+              className="flex-1 p-3 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-60 disabled:bg-[var(--bg-subtle)]/50 cursor-pointer"
+            >
+              <div className="text-sm font-bold">Plastic Surgery ({surgeryType})</div>
+              <div className="text-xs text-[var(--text-muted)]">Age 18+ · $7,500 · Boosts Looks</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Licenses & Certifications */}
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <Trophy className="w-4 h-4 text-[var(--accent-primary)]" />
+          <h3 className="text-base font-bold">Licenses</h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            disabled={state.age < 16 || licenses.driver || state.finance.cash < 100}
+            onClick={() => onActivity('dmv_test')}
+            className="p-3 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-60 cursor-pointer"
+          >
+            <div className="text-sm font-bold">{licenses.driver ? "Driver's License ✓" : "Driver's License"}</div>
+            <div className="text-xs text-[var(--text-muted)]">{licenses.driver ? 'Licensed' : 'Age 16+ · $100 · DMV Quiz'}</div>
+          </button>
+          <button
+            type="button"
+            disabled={state.age < 18 || licenses.boating || state.finance.cash < 350}
+            onClick={() => onActivity('boating_license')}
+            className="p-3 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-60 cursor-pointer"
+          >
+            <div className="text-sm font-bold">{licenses.boating ? 'Boating License ✓' : 'Boating License'}</div>
+            <div className="text-[11px] text-[var(--text-muted)]">{licenses.boating ? 'Licensed' : 'Age 18+ · $350'}</div>
+          </button>
+          <button
+            type="button"
+            disabled={state.age < 21 || licenses.pilot || state.finance.cash < 4500}
+            onClick={() => onActivity('pilots_license')}
+            className="p-3 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-60 cursor-pointer"
+          >
+            <div className="text-sm font-bold">{licenses.pilot ? "Pilot's License ✓" : "Pilot's License"}</div>
+            <div className="text-[11px] text-[var(--text-muted)]">{licenses.pilot ? 'Licensed' : 'Age 21+ · $4,500 · 45+ Smarts'}</div>
           </button>
         </div>
       </div>
@@ -224,15 +321,27 @@ export const ActivitiesTab: React.FC<ActivitiesTabProps> = ({
             </button>
             <button
               type="button"
-              disabled={state.finance.cash < 50 || state.age < 18}
+              disabled={state.finance.cash < 250 || state.age < 18}
               onClick={() => onActivity('gamble_blackjack')}
               className="p-3 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-50 cursor-pointer flex items-center justify-between"
             >
               <div>
                 <div className="text-sm font-bold">Casino Blackjack</div>
-                <div className="text-xs text-[var(--text-muted)]">{state.age < 18 ? 'Age 18+ required' : 'Bet up to $1,000'}</div>
+                <div className="text-xs text-[var(--text-muted)]">{state.age < 18 ? 'Age 18+ required' : 'Interactive Hit/Stand · $250'}</div>
               </div>
-              <span className="text-xs font-mono-tabular font-bold">Play</span>
+              <span className="text-xs font-mono-tabular font-bold">$250</span>
+            </button>
+            <button
+              type="button"
+              disabled={state.finance.cash < 500 || state.age < 18}
+              onClick={() => onActivity('horse_racing')}
+              className="p-3 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-50 cursor-pointer flex items-center justify-between"
+            >
+              <div>
+                <div className="text-sm font-bold">Horse Racing</div>
+                <div className="text-xs text-[var(--text-muted)]">{state.age < 18 ? 'Age 18+ required' : 'Pick a horse · Pays 4x'}</div>
+              </div>
+              <span className="text-xs font-mono-tabular font-bold">$500</span>
             </button>
           </div>
         </div>
@@ -334,6 +443,15 @@ export const ActivitiesTab: React.FC<ActivitiesTabProps> = ({
             >
               <div className="text-sm font-bold">Drink Alcohol</div>
               <div className="text-xs text-[var(--text-muted)]">$45 · Age 18+</div>
+            </button>
+            <button
+              type="button"
+              disabled={state.prisonYearsLeft > 0 || state.age < 15}
+              onClick={() => onActivity('burglary')}
+              className="p-2.5 rounded-xl border border-[var(--border-hairline)] text-left hover:bg-[var(--bg-subtle)] disabled:opacity-40 cursor-pointer"
+            >
+              <div className="text-sm font-bold">House Burglary</div>
+              <div className="text-xs text-[var(--text-muted)]">Lockpicking · High loot</div>
             </button>
             <button
               type="button"

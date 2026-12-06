@@ -20,6 +20,9 @@ interface AssetsTabProps {
   onRepayDebt: (kind: 'student' | 'personal' | 'credit_card') => void;
   onTakeLoan: (amount: number) => void;
   onContribute401k: (amount: number) => void;
+  onRenovateProperty: (propId: string) => void;
+  onRepairVehicle: (vehId: string) => void;
+  onSetWill: (beneficiary: GameState['finance']['willBeneficiary']) => void;
 }
 
 export const AssetsTab: React.FC<AssetsTabProps> = ({
@@ -39,6 +42,9 @@ export const AssetsTab: React.FC<AssetsTabProps> = ({
   onRepayDebt,
   onTakeLoan,
   onContribute401k,
+  onRenovateProperty,
+  onRepairVehicle,
+  onSetWill,
 }) => {
   const [subTab, setSubTab] = useState<'invest' | 'banking' | 'property' | 'museum'>('invest');
 
@@ -260,6 +266,23 @@ export const AssetsTab: React.FC<AssetsTabProps> = ({
               </div>
             </button>
           </div>
+          <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold">Last Will &amp; Testament</div>
+              <div className="text-[11px] text-[var(--text-muted)]">Choose who inherits your estate</div>
+            </div>
+            <select
+              value={state.finance.willBeneficiary}
+              onChange={(e) => onSetWill(e.target.value as GameState['finance']['willBeneficiary'])}
+              aria-label="Will beneficiary"
+              className="px-3 py-2 rounded-xl text-xs bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
+            >
+              <option value="Children Split">Children Split</option>
+              <option value="Spouse">Spouse</option>
+              <option value="Heir Trust (College Required)">Heir Trust (College Required)</option>
+              <option value="Charity">Charity</option>
+            </select>
+          </div>
         </div>
       )}
 
@@ -276,11 +299,19 @@ export const AssetsTab: React.FC<AssetsTabProps> = ({
                       <div>
                         <div className="text-sm font-bold">{p.name} ({p.type})</div>
                         <div className="text-xs text-[var(--text-muted)] font-mono-tabular">
-                          Value ${p.value.toLocaleString()} · Mortgage ${p.mortgageRemaining.toLocaleString()} · Rent ${p.monthlyRent}/mo
+                          Value ${p.value.toLocaleString()} · Cond {p.condition}% · Mortgage ${p.mortgageRemaining.toLocaleString()} · Rent ${p.monthlyRent}/mo
                           {p.rentedOut && p.tenantName ? ` · Tenant: ${p.tenantName}` : ''}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={state.finance.cash < Math.max(2500, Math.round(p.value * 0.08))}
+                          onClick={() => onRenovateProperty(p.id)}
+                          className="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
+                        >
+                          Renovate (${Math.max(2500, Math.round(p.value * 0.08)).toLocaleString()})
+                        </button>
                         <button
                           type="button"
                           onClick={() => onToggleRent(p.id)}
@@ -354,16 +385,26 @@ export const AssetsTab: React.FC<AssetsTabProps> = ({
                     <div>
                       <div className="text-sm font-bold">{v.name}</div>
                       <div className="text-xs text-[var(--text-muted)] font-mono-tabular">
-                        Value ${v.value.toLocaleString()} · Bought {v.yearBought}
+                        Value ${v.value.toLocaleString()} · Cond {v.condition}% · Bought {v.yearBought}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onSellVehicle(v.id)}
-                      className="px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] cursor-pointer"
-                    >
-                      Sell (${Math.round(v.value * 0.9).toLocaleString()})
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={v.condition >= 100 || state.finance.cash < Math.max(400, Math.round(v.value * 0.1))}
+                        onClick={() => onRepairVehicle(v.id)}
+                        className="px-2.5 py-2 rounded-lg text-xs font-semibold bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] disabled:opacity-40 cursor-pointer"
+                      >
+                        Repair
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSellVehicle(v.id)}
+                        className="px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                      >
+                        Sell (${Math.round(v.value * 0.9).toLocaleString()})
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

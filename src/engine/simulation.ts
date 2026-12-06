@@ -413,6 +413,10 @@ export function createCharacter(opts: CreateCharacterOptions = {}): GameState {
     achievements: [],
     prisonYearsLeft: 0,
     prisonSecurity: null,
+    prisonGang: null,
+    prisonNotoriety: 0,
+    addictions: [],
+    licenses: { driver: false, boating: false, pilot: false },
     activeStorylet: null,
     activeMiniGame: null,
     pendingOutcome: null,
@@ -1175,6 +1179,62 @@ export function resolveMiniGameResult(prevState: GameState, type: MiniGameType, 
       const text = 'I brushed the barrier on lap 14 and limped back to the pit lane.';
       state.journal = [{ id: makeId('j_mg', rng), age: state.age, year: state.world.year, category: 'health' as const, title: 'Barrier Spinout', text, deltas: { health: -14 } }, ...state.journal].slice(0, 120);
       state.pendingOutcome = { id: makeId('out', rng), title: 'Race Crash', body: text, tone: 'bad', deltas: { health: -14 } };
+    }
+  } else if (type === 'dmv_test') {
+    const prevLic = state.licenses ?? { driver: false, boating: false, pilot: false };
+    if (won) {
+      state.licenses = { ...prevLic, driver: true };
+      state.skills.driving = clamp(state.skills.driving + 15, 0, 100);
+      state.stats = applyStatChanges(state.stats, { happiness: 8 });
+      const text = 'I aced the DMV road-rules exam and got my official Driver\'s License!';
+      state.journal = [{ id: makeId('j_mg', rng), age: state.age, year: state.world.year, category: 'milestone' as const, title: "Driver's License Earned", text, deltas: { happiness: 8 } }, ...state.journal].slice(0, 120);
+      state.pendingOutcome = { id: makeId('out', rng), title: 'DMV Test Passed!', body: text, tone: 'good', deltas: { happiness: 8 } };
+    } else {
+      state.stats = applyStatChanges(state.stats, { happiness: -5 });
+      const text = 'I failed the DMV written exam. Better study the road signs and try again.';
+      state.journal = [{ id: makeId('j_mg', rng), age: state.age, year: state.world.year, category: 'milestone' as const, title: 'Failed DMV Exam', text, deltas: { happiness: -5 } }, ...state.journal].slice(0, 120);
+      state.pendingOutcome = { id: makeId('out', rng), title: 'DMV Test Failed', body: text, tone: 'bad', deltas: { happiness: -5 } };
+    }
+  } else if (type === 'blackjack') {
+    const bet = 250;
+    const addictions = [...(state.addictions ?? [])];
+    if (won) {
+      state.finance.cash += bet;
+      state.stats = applyStatChanges(state.stats, { happiness: 7 });
+      const text = `I beat the dealer at the Blackjack table and won $${bet.toLocaleString()}!`;
+      state.journal = [{ id: makeId('j_mg', rng), age: state.age, year: state.world.year, category: 'finance' as const, title: 'Blackjack Win!', text, deltas: { cash: bet, happiness: 7 } }, ...state.journal].slice(0, 120);
+      state.pendingOutcome = { id: makeId('out', rng), title: 'Blackjack Winner!', body: text, tone: 'good', deltas: { cash: bet, happiness: 7 } };
+    } else {
+      state.finance.cash = Math.max(0, state.finance.cash - bet);
+      state.stats = applyStatChanges(state.stats, { happiness: -5 });
+      if (!addictions.includes('Gambling') && rng() < 0.14) {
+        addictions.push('Gambling');
+        state.addictions = addictions;
+      }
+      const text = `The dealer took the hand and I lost $${bet.toLocaleString()} at the casino.`;
+      state.journal = [{ id: makeId('j_mg', rng), age: state.age, year: state.world.year, category: 'finance' as const, title: 'Blackjack Loss', text, deltas: { cash: -bet, happiness: -5 } }, ...state.journal].slice(0, 120);
+      state.pendingOutcome = { id: makeId('out', rng), title: 'House Wins', body: text, tone: 'bad', deltas: { cash: -bet, happiness: -5 } };
+    }
+  } else if (type === 'horse_racing') {
+    const bet = 500;
+    const payout = 1500; // 4x gross, +$1,500 net
+    const addictions = [...(state.addictions ?? [])];
+    if (won) {
+      state.finance.cash += payout;
+      state.stats = applyStatChanges(state.stats, { happiness: 11 });
+      const text = `My thoroughbred surged at the final furlong! I cashed a $${(bet + payout).toLocaleString()} ticket (+$${payout.toLocaleString()} net).`;
+      state.journal = [{ id: makeId('j_mg', rng), age: state.age, year: state.world.year, category: 'finance' as const, title: 'Horse Race Winner!', text, deltas: { cash: payout, happiness: 11 } }, ...state.journal].slice(0, 120);
+      state.pendingOutcome = { id: makeId('out', rng), title: 'Photo Finish Win!', body: text, tone: 'good', deltas: { cash: payout, happiness: 11 } };
+    } else {
+      state.finance.cash = Math.max(0, state.finance.cash - bet);
+      state.stats = applyStatChanges(state.stats, { happiness: -6 });
+      if (!addictions.includes('Gambling') && rng() < 0.16) {
+        addictions.push('Gambling');
+        state.addictions = addictions;
+      }
+      const text = `My horse faded in the stretch and I lost my $${bet.toLocaleString()} wager.`;
+      state.journal = [{ id: makeId('j_mg', rng), age: state.age, year: state.world.year, category: 'finance' as const, title: 'Horse Race Loss', text, deltas: { cash: -bet, happiness: -6 } }, ...state.journal].slice(0, 120);
+      state.pendingOutcome = { id: makeId('out', rng), title: 'Lost at the Track', body: text, tone: 'bad', deltas: { cash: -bet, happiness: -6 } };
     }
   }
 
@@ -2037,6 +2097,54 @@ export function togglePropertyRent(prevState: GameState, propId: string): GameSt
   return { ...prevState, rngState: stateCopy, properties };
 }
 
+export function renovateProperty(prevState: GameState, propId: string): GameState {
+  const prop = prevState.properties.find((p) => p.id === propId);
+  if (!prop) return prevState;
+  const cost = Math.max(2500, Math.round(prop.value * 0.08));
+  if (prevState.finance.cash < cost) return prevState;
+  const { rng, stateCopy } = makeRngFromState(prevState);
+  const newValue = Math.round(prop.value * 1.12);
+  const properties = prevState.properties.map((p) =>
+    p.id === propId ? { ...p, condition: 100, value: newValue } : p
+  );
+  const text = `Renovated ${prop.name} for $${cost.toLocaleString()}, restoring condition to 100% and raising value to $${newValue.toLocaleString()}!`;
+  return {
+    ...prevState,
+    rngState: stateCopy,
+    properties,
+    finance: { ...prevState.finance, cash: prevState.finance.cash - cost },
+    stats: applyStatChanges(prevState.stats, { happiness: 6 }),
+    pendingOutcome: { id: makeId('out', rng), title: 'Property Renovated', body: text, tone: 'good', deltas: { cash: -cost, happiness: 6 } },
+    journal: [
+      { id: makeId('j_reno', rng), age: prevState.age, year: prevState.world.year, category: 'finance' as const, title: `Renovated ${prop.name}`, text, deltas: { cash: -cost } },
+      ...prevState.journal,
+    ].slice(0, 120),
+  };
+}
+
+export function repairVehicle(prevState: GameState, vehId: string): GameState {
+  const veh = prevState.vehicles.find((v) => v.id === vehId);
+  if (!veh) return prevState;
+  const cost = Math.max(400, Math.round(veh.value * 0.1));
+  if (prevState.finance.cash < cost) return prevState;
+  const { rng, stateCopy } = makeRngFromState(prevState);
+  const vehicles = prevState.vehicles.map((v) =>
+    v.id === vehId ? { ...v, condition: 100 } : v
+  );
+  const text = `Serviced and detailed ${veh.name} for $${cost.toLocaleString()}, restoring condition to 100%.`;
+  return {
+    ...prevState,
+    rngState: stateCopy,
+    vehicles,
+    finance: { ...prevState.finance, cash: prevState.finance.cash - cost },
+    pendingOutcome: { id: makeId('out', rng), title: 'Vehicle Repaired', body: text, tone: 'good', deltas: { cash: -cost } },
+    journal: [
+      { id: makeId('j_vrep', rng), age: prevState.age, year: prevState.world.year, category: 'finance' as const, title: `Repaired ${veh.name}`, text, deltas: { cash: -cost } },
+      ...prevState.journal,
+    ].slice(0, 120),
+  };
+}
+
 export function buyVehicle(prevState: GameState, idx: number): GameState {
   const v = VEHICLE_CATALOG[idx];
   if (!v || prevState.finance.cash < v.value) return prevState;
@@ -2164,6 +2272,7 @@ export function interactWithNpc(
     | 'propose'
     | 'have_child'
     | 'breakup'
+    | 'reconcile'
     | 'walk_pet'
     | 'pet_treat'
     | 'vet_visit'
@@ -2299,6 +2408,22 @@ export function interactWithNpc(
       outcomeTitle = 'Split Up';
     }
     tone = 'bad';
+  } else if (action === 'reconcile' && npc.role === 'Ex') {
+    const chance = 0.35 + npc.relationship * 0.004 + prevState.stats.charisma * 0.002;
+    if (rng() < chance) {
+      npc.role = 'Partner';
+      npc.relationship = clamp(npc.relationship + 18, 0, 100);
+      statChanges = { happiness: 14 };
+      outcomeTitle = `Back Together with ${npc.name}`;
+      logText = `${npc.name} and I talked things through and decided to get back together!`;
+      npc.memories.unshift({ age: prevState.age, year: prevState.world.year, summary: 'Reconciled and got back together', sentiment: 'positive', weight: 6 });
+    } else {
+      npc.relationship = clamp(npc.relationship - 8, 0, 100);
+      statChanges = { happiness: -6 };
+      tone = 'bad';
+      outcomeTitle = `${npc.name} Declined`;
+      logText = `${npc.name} said too much has happened and turned down getting back together.`;
+    }
   } else if (action === 'walk_pet' && npc.role === 'Pet') {
     npc.relationship = clamp(npc.relationship + 10, 0, 100);
     statChanges = { happiness: 6, health: 2 };
@@ -2382,7 +2507,21 @@ export type ActivityId =
   | 'off_grid'
   | 'charity'
   | 'emigrate'
-  | 'gamble_blackjack';
+  | 'gamble_blackjack'
+  | 'dmv_test'
+  | 'boating_license'
+  | 'pilots_license'
+  | 'horse_racing'
+  | 'prison_workout'
+  | 'prison_gang'
+  | 'prison_riot'
+  | 'prison_appeal'
+  | 'burglary'
+  | 'rehab'
+  | 'fame_book'
+  | 'fame_commercial'
+  | 'fame_talkshow'
+  | 'fame_photoshoot';
 
 export function performActivity(
   prevState: GameState,
@@ -2390,7 +2529,15 @@ export function performActivity(
   extraParam?: string
 ): GameState {
   if (!prevState.alive) return prevState;
-  if (prevState.prisonYearsLeft > 0 && activityId !== 'meditate' && activityId !== 'doctor') {
+  const prisonAllowed: ActivityId[] = [
+    'meditate',
+    'doctor',
+    'prison_workout',
+    'prison_gang',
+    'prison_riot',
+    'prison_appeal',
+  ];
+  if (prevState.prisonYearsLeft > 0 && !prisonAllowed.includes(activityId)) {
     return prevState;
   }
 
@@ -2500,17 +2647,19 @@ export function performActivity(
       }
       break;
     }
-    case 'plastic_surgery':
+    case 'plastic_surgery': {
       if (state.age < 18 || state.finance.cash < 7500) return prevState;
+      const procedure = extraParam || 'Cosmetic Surgery';
       state.finance.cash -= 7500;
       if (rng() > 0.14) {
         state.stats = applyStatChanges(state.stats, { looks: 18, happiness: 10 });
-        addLog('health', 'Plastic Surgery', 'My cosmetic procedure turned out great!', { looks: 18, cash: -7500 }, 'good');
+        addLog('health', procedure, `My ${procedure.toLowerCase()} turned out great!`, { looks: 18, cash: -7500 }, 'good');
       } else {
         state.stats = applyStatChanges(state.stats, { looks: -12, happiness: -14 });
-        addLog('health', 'Botched Procedure', 'The surgeon botched my procedure and left me looking swollen.', { looks: -12, cash: -7500 }, 'bad');
+        addLog('health', `Botched ${procedure}`, `The surgeon botched my ${procedure.toLowerCase()} and left me looking swollen.`, { looks: -12, cash: -7500 }, 'bad');
       }
       break;
+    }
     case 'vacation':
       if (state.age < 18 || state.finance.cash < 2800) return prevState;
       state.finance.cash -= 2800;
@@ -2546,9 +2695,14 @@ export function performActivity(
       state.stats = applyStatChanges(state.stats, { karma: 10, happiness: 5, charisma: 3 });
       addLog('relationship', 'Community Volunteering', 'I spent the weekend volunteering at the community kitchen and shelter.', { karma: 10, happiness: 5 });
       break;
-    case 'drink':
+    case 'drink': {
       if (state.age < 18 || state.finance.cash < 45) return prevState;
       state.finance.cash -= 45;
+      const addictions = [...(state.addictions ?? [])];
+      if (!addictions.includes('Alcohol') && rng() < 0.14) {
+        addictions.push('Alcohol');
+        state.addictions = addictions;
+      }
       if (rng() < 0.8) {
         state.stats = applyStatChanges(state.stats, { happiness: 6, health: -4 });
         addLog('health', 'Drinks at the Lounge', 'I had a couple of cocktails at the lounge ($45).', { happiness: 6, health: -4, cash: -45 });
@@ -2557,6 +2711,7 @@ export function performActivity(
         addLog('health', 'Too Many Drinks', 'I overdid it at the bar and woke up dehydrated with regrets ($45).', { health: -10, cash: -45 }, 'bad');
       }
       break;
+    }
     case 'fight': {
       if (state.age < 14) return prevState;
       const power = state.skills.martial_arts + state.skills.athletics + state.stats.health * 0.4;
@@ -2779,17 +2934,249 @@ export function performActivity(
     }
     case 'gamble_blackjack': {
       if (state.age < 18) return prevState;
-      const bet = Math.min(state.finance.cash, 1000);
-      if (bet < 50) return prevState;
-      if (rng() > 0.51) {
-        state.finance.cash += bet;
-        state.stats = applyStatChanges(state.stats, { happiness: 6 });
-        addLog('finance', 'Blackjack Win!', `I beat the dealer and walked away up $${bet.toLocaleString()}!`, { cash: bet }, 'good');
-      } else {
-        state.finance.cash -= bet;
-        state.stats = applyStatChanges(state.stats, { happiness: -5 });
-        addLog('finance', 'Blackjack Loss', `The dealer hit 21 and I lost $${bet.toLocaleString()}.`, { cash: -bet }, 'bad');
+      if (state.finance.cash < 250) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'Insufficient Funds',
+          body: 'You need at least $250 in cash to sit at the Blackjack table.',
+          tone: 'bad',
+        };
+        return state;
       }
+      state.activeMiniGame = 'blackjack';
+      break;
+    }
+    case 'horse_racing': {
+      if (state.age < 18) return prevState;
+      if (state.finance.cash < 500) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'Insufficient Funds',
+          body: 'Minimum track wager is $500.',
+          tone: 'bad',
+        };
+        return state;
+      }
+      state.activeMiniGame = 'horse_racing';
+      break;
+    }
+    case 'dmv_test': {
+      if (state.age < 16) return prevState;
+      if (state.licenses?.driver) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'Already Licensed',
+          body: 'You already hold a valid Driver\'s License.',
+          tone: 'neutral',
+        };
+        return state;
+      }
+      if (state.finance.cash < 100) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'Insufficient Funds',
+          body: 'The DMV application fee is $100.',
+          tone: 'bad',
+        };
+        return state;
+      }
+      state.finance.cash -= 100;
+      state.activeMiniGame = 'dmv_test';
+      break;
+    }
+    case 'boating_license': {
+      if (state.age < 18) return prevState;
+      const prevLic = state.licenses ?? { driver: false, boating: false, pilot: false };
+      if (prevLic.boating || state.finance.cash < 350) return prevState;
+      state.finance.cash -= 350;
+      state.licenses = { ...prevLic, boating: true };
+      state.stats = applyStatChanges(state.stats, { happiness: 6 });
+      addLog('milestone', 'Boating License Earned', 'I passed the maritime safety course and earned my Boating License.', { cash: -350, happiness: 6 }, 'good');
+      break;
+    }
+    case 'pilots_license': {
+      if (state.age < 21) return prevState;
+      const prevLic = state.licenses ?? { driver: false, boating: false, pilot: false };
+      if (prevLic.pilot || state.finance.cash < 4500) return prevState;
+      if (state.stats.smarts < 45) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'Flight School Rejected',
+          body: 'Flight school requires at least 45% Smarts to enroll.',
+          tone: 'bad',
+        };
+        return state;
+      }
+      state.finance.cash -= 4500;
+      state.licenses = { ...prevLic, pilot: true };
+      state.stats = applyStatChanges(state.stats, { happiness: 12, smarts: 4 });
+      addLog('milestone', "Pilot's License Earned", "I completed flight hours and earned my Private Pilot's License!", { cash: -4500, happiness: 12, smarts: 4 }, 'good');
+      break;
+    }
+    case 'prison_workout': {
+      if (state.prisonYearsLeft <= 0) return prevState;
+      state.skills.athletics = clamp(state.skills.athletics + 6, 0, 100);
+      state.prisonNotoriety = clamp((state.prisonNotoriety ?? 0) + 5, 0, 100);
+      state.stats = applyStatChanges(state.stats, { health: 6, happiness: 3 });
+      addLog('health', 'Prison Yard Workout', 'I hit the iron pile in the yard and earned respect from the block.', { health: 6, happiness: 3 }, 'good');
+      break;
+    }
+    case 'prison_gang': {
+      if (state.prisonYearsLeft <= 0) return prevState;
+      if (state.prisonGang) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: `Already in ${state.prisonGang}`,
+          body: `You are already affiliated with ${state.prisonGang}.`,
+          tone: 'neutral',
+        };
+        return state;
+      }
+      const gangs = ['Iron Syndicate', 'Southside Vipers', 'Yard Kings'];
+      const chosen = extraParam && gangs.includes(extraParam) ? extraParam : gangs[Math.floor(rng() * gangs.length)];
+      if (rng() < 0.72) {
+        state.prisonGang = chosen;
+        state.prisonNotoriety = clamp((state.prisonNotoriety ?? 0) + 18, 0, 100);
+        state.stats = applyStatChanges(state.stats, { happiness: 4, karma: -8 });
+        addLog('crime', `Joined ${chosen}`, `I passed the initiation and joined ${chosen} for protection inside.`, { happiness: 4, karma: -8 }, 'good');
+      } else {
+        state.stats = applyStatChanges(state.stats, { health: -16, happiness: -8 });
+        addLog('crime', 'Gang Initiation Beatdown', `${chosen} jumped me in the yard and rejected my bid.`, { health: -16, happiness: -8 }, 'bad');
+      }
+      break;
+    }
+    case 'prison_riot': {
+      if (state.prisonYearsLeft <= 0) return prevState;
+      if (rng() < 0.35 + (state.prisonNotoriety ?? 0) * 0.003) {
+        state.prisonYearsLeft = Math.max(0, state.prisonYearsLeft - 1);
+        state.prisonNotoriety = clamp((state.prisonNotoriety ?? 0) + 15, 0, 100);
+        state.stats = applyStatChanges(state.stats, { happiness: 8, fame: 4, health: -6 });
+        if (state.prisonYearsLeft === 0) state.prisonSecurity = null;
+        addLog('crime', 'Prison Riot Concession', 'The warden negotiated to end the riot and shaved 1 year off my sentence!', { happiness: 8, health: -6 }, 'good');
+      } else {
+        state.prisonYearsLeft += 2;
+        state.stats = applyStatChanges(state.stats, { health: -20, happiness: -12 });
+        addLog('crime', 'Riot Crushed', 'Riot guards shut down the cellblock and added 2 years to my sentence.', { health: -20, happiness: -12 }, 'bad');
+      }
+      break;
+    }
+    case 'prison_appeal': {
+      if (state.prisonYearsLeft <= 0) return prevState;
+      if (state.finance.cash < 2500) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'Cannot Afford Lawyer',
+          body: 'Filing a criminal appeal costs $2,500 in legal fees.',
+          tone: 'bad',
+        };
+        return state;
+      }
+      state.finance.cash -= 2500;
+      if (rng() < 0.38) {
+        state.prisonYearsLeft = Math.max(0, state.prisonYearsLeft - 2);
+        if (state.prisonYearsLeft === 0) state.prisonSecurity = null;
+        state.stats = applyStatChanges(state.stats, { happiness: 16 });
+        addLog('crime', 'Appeal Granted!', 'My attorney found a procedural error and got 2 years knocked off my sentence!', { cash: -2500, happiness: 16 }, 'good');
+      } else {
+        state.stats = applyStatChanges(state.stats, { happiness: -6 });
+        addLog('crime', 'Appeal Denied', 'The appellate judge upheld my original sentence.', { cash: -2500, happiness: -6 }, 'bad');
+      }
+      break;
+    }
+    case 'burglary': {
+      if (state.age < 15) return prevState;
+      const successChance = 0.42 + state.skills.lockpicking * 0.004;
+      if (rng() < successChance) {
+        const loot = randomInt(rng, 1800, 14500);
+        state.finance.cash += loot;
+        state.skills.lockpicking = clamp(state.skills.lockpicking + 6, 0, 100);
+        state.stats = applyStatChanges(state.stats, { happiness: 7, karma: -12 });
+        addLog('crime', 'House Burglary', `I picked the deadbolt and fenced jewelry for $${loot.toLocaleString()}!`, { cash: loot, karma: -12 }, 'good');
+      } else {
+        sendToJail(3, 'Caught Burglarizing!', 'A neighbor spotted me climbing out the window. Sentenced to 3 years in prison!');
+      }
+      break;
+    }
+    case 'rehab': {
+      if (state.finance.cash < 1200) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'Insufficient Funds',
+          body: 'Rehab treatment costs $1,200.',
+          tone: 'bad',
+        };
+        return state;
+      }
+      const addictions = state.addictions ?? [];
+      if (addictions.length === 0) {
+        state.pendingOutcome = {
+          id: makeId('out', rng),
+          title: 'No Active Addictions',
+          body: 'You have no diagnosed addictions to treat.',
+          tone: 'neutral',
+        };
+        return state;
+      }
+      state.finance.cash -= 1200;
+      const cured = addictions[0];
+      state.addictions = addictions.slice(1);
+      state.stats = applyStatChanges(state.stats, { health: 10, mentalHealth: 14, happiness: 8 });
+      addLog('health', `Completed Rehab (${cured})`, `I completed inpatient rehab and overcame my ${cured} addiction!`, { cash: -1200, health: 10, mentalHealth: 14 }, 'good');
+      break;
+    }
+    case 'fame_book': {
+      if (state.stats.fame < 25) return prevState;
+      if (state.yearlyActivityCooldowns?.includes('fame_book')) {
+        state.pendingOutcome = { id: makeId('out', rng), title: 'Cooldown Active', body: 'You already published a book this year.', tone: 'neutral' };
+        return state;
+      }
+      state.yearlyActivityCooldowns = [...(state.yearlyActivityCooldowns ?? []), 'fame_book'];
+      const payout = Math.round(12000 + state.stats.fame * 520 + state.stats.smarts * 180);
+      state.finance.cash += payout;
+      state.stats = applyStatChanges(state.stats, { fame: 5, happiness: 6 });
+      addLog('career', 'Published Bestseller', `My memoir hit the bestseller list and earned $${payout.toLocaleString()} in royalties!`, { cash: payout, fame: 5, happiness: 6 }, 'good');
+      break;
+    }
+    case 'fame_commercial': {
+      if (state.stats.fame < 25) return prevState;
+      if (state.yearlyActivityCooldowns?.includes('fame_commercial')) {
+        state.pendingOutcome = { id: makeId('out', rng), title: 'Cooldown Active', body: 'You already filmed a commercial this year.', tone: 'neutral' };
+        return state;
+      }
+      state.yearlyActivityCooldowns = [...(state.yearlyActivityCooldowns ?? []), 'fame_commercial'];
+      const payout = Math.round(20000 + state.stats.fame * 850 + state.stats.looks * 200);
+      state.finance.cash += payout;
+      state.stats = applyStatChanges(state.stats, { fame: 4 });
+      addLog('career', 'National Commercial', `I starred in a prime-time brand campaign for $${payout.toLocaleString()}!`, { cash: payout, fame: 4 }, 'good');
+      break;
+    }
+    case 'fame_talkshow': {
+      if (state.stats.fame < 25) return prevState;
+      if (state.yearlyActivityCooldowns?.includes('fame_talkshow')) {
+        state.pendingOutcome = { id: makeId('out', rng), title: 'Cooldown Active', body: 'You already appeared on a late-night talk show this year.', tone: 'neutral' };
+        return state;
+      }
+      state.yearlyActivityCooldowns = [...(state.yearlyActivityCooldowns ?? []), 'fame_talkshow'];
+      if (rng() > 0.15) {
+        state.stats = applyStatChanges(state.stats, { fame: 8, charisma: 5, happiness: 6 });
+        addLog('career', 'Talk Show Appearance', 'The audience loved my late-night interview and clips went viral!', { fame: 8, charisma: 5, happiness: 6 }, 'good');
+      } else {
+        state.stats = applyStatChanges(state.stats, { fame: 3, happiness: -5 });
+        addLog('career', 'Awkward Interview', 'An awkward joke bombed on live TV, sparking memes online.', { fame: 3, happiness: -5 }, 'bad');
+      }
+      break;
+    }
+    case 'fame_photoshoot': {
+      if (state.stats.fame < 25) return prevState;
+      if (state.yearlyActivityCooldowns?.includes('fame_photoshoot')) {
+        state.pendingOutcome = { id: makeId('out', rng), title: 'Cooldown Active', body: 'You already did a magazine cover shoot this year.', tone: 'neutral' };
+        return state;
+      }
+      state.yearlyActivityCooldowns = [...(state.yearlyActivityCooldowns ?? []), 'fame_photoshoot'];
+      const payout = Math.round(8000 + state.stats.fame * 350 + state.stats.looks * 150);
+      state.finance.cash += payout;
+      state.stats = applyStatChanges(state.stats, { fame: 4, looks: 3 });
+      addLog('career', 'Magazine Cover Shoot', `I posed for a glossy cover feature and earned $${payout.toLocaleString()}.`, { cash: payout, fame: 4, looks: 3 }, 'good');
       break;
     }
   }
@@ -3004,6 +3391,73 @@ export function contribute401k(prevState: GameState, amount: number): GameState 
 }
 
 // God Mode Pure Reality Editor Functions
+export function adoptChild(prevState: GameState): GameState {
+  if (!prevState.alive || prevState.age < 21 || prevState.prisonYearsLeft > 0) return prevState;
+  if (prevState.criminalRecord) {
+    const { rng, stateCopy } = makeRngFromState(prevState);
+    return {
+      ...prevState,
+      rngState: stateCopy,
+      pendingOutcome: { id: makeId('out', rng), title: 'Adoption Denied', body: 'Your criminal record disqualified you from adopting.', tone: 'bad' },
+    };
+  }
+  if (prevState.finance.cash < 5000) return prevState;
+  const { rng, stateCopy } = makeRngFromState(prevState);
+  const childGender: Gender = rng() > 0.5 ? 'Female' : 'Male';
+  const childAge = randomInt(rng, 1, 6);
+  const firstName = childGender === 'Female' ? pickRandom(rng, FIRST_NAMES_FEMALE) : pickRandom(rng, FIRST_NAMES_MALE);
+  const childNpc: NpcCharacter = {
+    id: makeId('npc_adopt', rng),
+    name: `${firstName} ${prevState.familySurname}`,
+    role: 'Child',
+    gender: childGender,
+    age: childAge,
+    alive: true,
+    relationship: 82,
+    respect: 75,
+    traits: ['Curious', 'Hopeful'],
+    occupation: childAge >= 5 ? 'Elementary Student' : 'Toddler',
+    wealth: 0,
+    smarts: randomInt(rng, 45, 92),
+    looks: randomInt(rng, 45, 92),
+    craziness: randomInt(rng, 10, 60),
+    memories: [{ age: prevState.age, year: prevState.world.year, summary: 'Adopted into the family!', sentiment: 'positive', weight: 9 }],
+    livingTogether: true,
+    generation: prevState.generation + 1,
+  };
+  const text = `We finalized the adoption of ${childNpc.name} (age ${childAge}) for $5,000!`;
+  return {
+    ...prevState,
+    rngState: stateCopy,
+    npcs: [...prevState.npcs, childNpc],
+    finance: { ...prevState.finance, cash: prevState.finance.cash - 5000 },
+    stats: applyStatChanges(prevState.stats, { happiness: 14, karma: 10 }),
+    pendingOutcome: { id: makeId('out', rng), title: `Adopted ${childNpc.name}!`, body: text, tone: 'good', deltas: { cash: -5000, happiness: 14 } },
+    journal: [
+      { id: makeId('j_adopt', rng), age: prevState.age, year: prevState.world.year, category: 'relationship' as const, title: 'Child Adopted', text, deltas: { cash: -5000, happiness: 14 } },
+      ...prevState.journal,
+    ].slice(0, 120),
+  };
+}
+
+export function setWillBeneficiary(
+  prevState: GameState,
+  beneficiary: GameState['finance']['willBeneficiary']
+): GameState {
+  const { rng, stateCopy } = makeRngFromState(prevState);
+  const text = `Updated my last will & testament beneficiary to: ${beneficiary}.`;
+  return {
+    ...prevState,
+    rngState: stateCopy,
+    finance: { ...prevState.finance, willBeneficiary: beneficiary },
+    pendingOutcome: { id: makeId('out', rng), title: 'Will Updated', body: text, tone: 'neutral' },
+    journal: [
+      { id: makeId('j_will', rng), age: prevState.age, year: prevState.world.year, category: 'finance' as const, title: 'Updated Will', text },
+      ...prevState.journal,
+    ].slice(0, 120),
+  };
+}
+
 export function applyGodModePlayer(prevState: GameState, patch: GodModePlayerPatch): GameState {
   let state: GameState = {
     ...prevState,

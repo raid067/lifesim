@@ -431,7 +431,14 @@ export interface ActiveStorylet {
   choices: StoryletChoice[];
 }
 
-export type MiniGameType = 'prison_escape' | 'bank_heist' | 'tactical_sweep' | 'apex_racing';
+export type MiniGameType =
+  | 'prison_escape'
+  | 'bank_heist'
+  | 'tactical_sweep'
+  | 'apex_racing'
+  | 'dmv_test'
+  | 'blackjack'
+  | 'horse_racing';
 
 export interface CustomModStorylet {
   id: string;
@@ -597,7 +604,11 @@ export interface GameState {
   skills: Record<SkillId, number>;
   flags: string[];
   illnesses?: string[];
+  addictions?: string[];
+  licenses?: { driver: boolean; boating: boolean; pilot: boolean };
   criminalRecord?: boolean;
+  prisonGang?: string | null;
+  prisonNotoriety?: number;
   yearlyActivityCooldowns?: string[];
   hobby?: { name: string; skill: number } | null;
   luxuryItems?: LuxuryItem[];

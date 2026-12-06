@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  adoptChild,
   advanceTurn,
   applyForJob,
   applyGodModeNpc,
@@ -27,6 +28,8 @@ import {
   networkAtWork,
   performActivity,
   raiseBusinessRoundOrIpo,
+  renovateProperty,
+  repairVehicle,
   repayDebt,
   resignFromJob,
   resolveMiniGameResult,
@@ -35,6 +38,7 @@ import {
   sellLuxuryItem,
   sellProperty,
   sellVehicle,
+  setWillBeneficiary,
   skipSchool,
   studyHarder,
   takePersonalLoan,
@@ -624,4 +628,77 @@ test('buying and selling properties, vehicles, luxury items, plus partner move-i
   const ex = state.npcs.find((n) => n.id === spouse.id)!;
   assert.equal(ex.role, 'Ex');
   assert.equal(state.finance.cash, cashPreDivorce - Math.round(cashPreDivorce * 0.4));
+
+  // Reconcile with Ex or attempt, adopt child, update will, and renovate/repair assets
+  state = applyGodModePlayer(state, { cash: 200000 });
+  state = { ...state, criminalRecord: false };
+  const childrenBefore = state.npcs.filter((n) => n.role === 'Child').length;
+  state = adoptChild(state);
+  assert.equal(state.npcs.filter((n) => n.role === 'Child').length, childrenBefore + 1);
+
+  state = setWillBeneficiary(state, 'Charity');
+  assert.equal(state.finance.willBeneficiary, 'Charity');
+
+  state = buyProperty(state, 0, false);
+  const ownedPropId = state.properties[0].id;
+  const valBefore = state.properties[0].value;
+  state = renovateProperty(state, ownedPropId);
+  assert.equal(state.properties[0].condition, 100);
+  assert.ok(state.properties[0].value > valBefore);
+
+  state = buyVehicle(state, 0);
+  const vehId = state.vehicles[0].id;
+  state = { ...state, vehicles: state.vehicles.map((v) => ({ ...v, condition: 60 })) };
+  state = repairVehicle(state, vehId);
+  assert.equal(state.vehicles[0].condition, 100);
+});
+
+test('BitLife licenses, interactive mini-games, prison yard, fame actions, and rehab work', () => {
+  let state = createCharacter({ seed: 'BITLIFE-FULL-1', countryCode: 'US' });
+  state = applyGodModePlayer(state, { age: 23, cash: 50000, stats: { smarts: 70, fame: 50, looks: 70 } });
+
+  // DMV test -> activeMiniGame -> pass -> driver license
+  state = performActivity(state, 'dmv_test');
+  assert.equal(state.activeMiniGame, 'dmv_test');
+  state = resolveMiniGameResult(state, 'dmv_test', true);
+  assert.equal(state.licenses?.driver, true);
+
+  // Boating & Pilot licenses
+  state = performActivity(state, 'boating_license');
+  state = performActivity(state, 'pilots_license');
+  assert.equal(state.licenses?.boating, true);
+  assert.equal(state.licenses?.pilot, true);
+
+  // Blackjack & Horse Racing mini-games
+  state = performActivity(state, 'gamble_blackjack');
+  assert.equal(state.activeMiniGame, 'blackjack');
+  const preBjCash = state.finance.cash;
+  state = resolveMiniGameResult(state, 'blackjack', true);
+  assert.equal(state.finance.cash, preBjCash + 250);
+
+  state = performActivity(state, 'horse_racing');
+  assert.equal(state.activeMiniGame, 'horse_racing');
+  const preRaceCash = state.finance.cash;
+  state = resolveMiniGameResult(state, 'horse_racing', true);
+  assert.equal(state.finance.cash, preRaceCash + 1500);
+
+  // Fame actions & cooldown
+  const preFameCash = state.finance.cash;
+  state = performActivity(state, 'fame_book');
+  assert.ok(state.finance.cash > preFameCash);
+  const postBookCash = state.finance.cash;
+  state = performActivity(state, 'fame_book');
+  assert.equal(state.finance.cash, postBookCash);
+
+  // Rehab cures addiction
+  state = { ...state, addictions: ['Alcohol'] };
+  state = performActivity(state, 'rehab');
+  assert.equal(state.addictions?.length, 0);
+
+  // Prison yard workout
+  state = { ...state, prisonYearsLeft: 3, prisonSecurity: 'Medium' };
+  const hPre = state.stats.health;
+  state = performActivity(state, 'prison_workout');
+  assert.ok(state.stats.health >= hPre);
+  assert.ok((state.prisonNotoriety ?? 0) > 0);
 });
