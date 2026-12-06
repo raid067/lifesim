@@ -1,0 +1,8 @@
+{
+  "name": "Project Chronicle",
+  "description": "Next-generation text and simulation life RPG with causal NPC memory, dynamic macro-economy, multi-generational dynasties, deep entrepreneurship, 20+ skill trees, and ethical all-in-one progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

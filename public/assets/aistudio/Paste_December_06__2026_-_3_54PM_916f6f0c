@@ -1,0 +1,314 @@
+You are a Principal Game Designer, Full-Stack Architect, and UI/UX Engineer. Use the following complete Product Requirements Document (PRD) as the single source of truth to design, architect, and build **Project Chronicle**.
+
+---
+
+# Product Requirements Document (PRD): Project Chronicle
+**Subtitle:** Next-Generation Text & Simulation Life RPG (BitLife Parity+ & Beyond)  
+**Document Version:** 2.4 (Comprehensive Edition — Full Features + UI/UX Spec)  
+**Status:** Ready for Architecture & Design Review  
+
+---
+
+## 1. Executive Summary & Product Vision
+
+### 1.1 Vision Statement
+**Project Chronicle** (working title) is a next-generation, cross-platform life simulation RPG for iOS, Android, and Web/Desktop. It delivers **100% feature parity** with *BitLife*—including every base-game system, Special Career (Job Pack), and Expansion Pack—while elevating the genre with **deep causal memory, a living macro-economy, true multi-generational dynasties, expanded entrepreneurship, skill trees, optional async multiplayer, modding, and ethical monetization**.
+
+### 1.2 Why Project Chronicle Wins
+*BitLife* proved massive global demand for accessible, darkly humorous, text-driven life simulation, but suffers from three major structural weaknesses:
+1. **Isolated RNG Events:** Choices rarely echo across decades; NPCs have no memory of past betrayals or favors.
+2. **Shallow Late-Game Loops:** Once a player reaches $100M+, money loses meaning and gameplay becomes repetitive clicking.
+3. **Fragmented Paywalls:** Core careers and expansions (Mafia, Business, Landlord, Cult, Zoo, Secret Agent, Casino, etc.) are locked behind dozens of separate microtransactions totaling $100+.
+
+**Project Chronicle solves all three:**
+- **Causality-First Engine:** Every decision mutates persistent character flags, NPC memory graphs, and world state.
+- **Deep End-Game & World Simulation:** Macro-economic cycles, business empires, dynastic politics, museums, zoos, casinos, and generational wealth management keep late-game strategic.
+- **All-In-One Ethical Model:** Every core career and expansion system is included in the base game—never paywalled piecemeal.
+
+---
+
+## 2. BitLife Parity+ Feature Matrix
+
+| Domain | BitLife (Base + Paid DLCs) | Project Chronicle (Included & Enhanced) |
+| :--- | :--- | :--- |
+| **Core Loop** | Annual aging, Life Feed, 4 stats | Annual **or** Quarterly (Seasonal) toggle, 8 stats, deterministic Seeds |
+| **Special Careers (Job Packs)** | Actor, Athlete, Musician, Mafia, Politician, Astronaut, Business, Street Hustler, Model, Dealer | **All 10 included +** Combat Sports (MMA/Boxing), Music Producer/Label Exec, Tech Founder, Streamer/Esports Pro |
+| **Expansion Systems** | Investor, Landlord, Black Market/Museum, Cult, Secret Agent/Spy, Zoo, Casino, Racing, Outdoor, Vampire | **All 10 included +** Deep Entrepreneurship, Off-Grid/Homelessness Survival, Async Shared-World Multiplayer |
+| **World & Economy** | Static country stats | Dynamic macro-economy (booms, recessions, inflation), geopolitics, pandemics, country-specific laws |
+| **NPCs & Relationships** | Static relationship bar | Persistent **Personality Traits**, **Memory Logs**, multi-decade callbacks, and dynamic family trees |
+| **Skills & Hobbies** | Basic hidden talent + Martial Arts/Instruments | **20+ trainable 0–100 Skill Trees** with perks, certifications, and event skill-checks |
+| **Monetization** | Aggressive ads + $100+ fragmented IAPs | Free complete core game; optional rewarded ads; single **$9.99 Supporter Edition** + large thematic expansions |
+| **Modding** | None | Built-in **Storylet & Scenario Studio** + Community Mod Hub (JSON packs) |
+
+---
+
+## 3. Core Gameplay Loop, Time & Character Creation
+
+```mermaid
+flowchart TD
+    A["Character Birth / Custom Creator / Seed"] --> B["Life Feed (Annual or Quarterly Turn)"]
+    B --> C{"Player Actions"}
+    C -->|"Occupation, Assets, Relationships, Activities, Skills"| D["State, Trait & NPC Memory Mutation"]
+    C -->|"Age Up"| E["Macro-World & NPC Simulation Tick"]
+    E --> F["Causal Storylet Engine (Preconditions + Weights)"]
+    F --> G["Decision Modal / Interactive Mini-Game"]
+    G --> D
+    D --> B
+    E -->|"Mortality Check / Fatal Event"| H["Death, Funeral, Ribbon & Legacy Summary"]
+    H --> I["Continue as Heir / New Life / Replay Seed"]
+```
+
+### 3.1 Time Progression Modes
+1. **Standard Mode (Annual):** 1 tap = 1 year. Fast, bingeable pacing.
+2. **Deep Mode (Quarterly / Seasonal):** 4 turns/year (Spring, Summer, Fall, Winter). Ideal for university terms, sports seasons, stock trading, and complex business/romance arcs.
+
+### 3.2 Character Creation & Modes
+- **Random Life:** Randomized country (150+ nations with accurate laws, taxes, currencies, and life expectancy), city, genetics, family wealth, and parental traits.
+- **Custom Life Creator:** Edit starting country, name, gender, appearance, stats, family wealth, and **Special Talent** (Music, Acting, Sports, Crime, Business, Science, Combat).
+- **Scenario & Challenge Mode:** Curated starts (*"Orphan in Debt"*, *"Exiled Royal"*, *"1920s Mobster"*) or deterministic **Seeded Runs** for fair community competition.
+- **Content Toggles:**
+  - *Realism Mode (Default):* Grounded human life simulation.
+  - *Supernatural / Occult Mode (Optional Toggle):* Unlocks Vampire/Occult paths (bloodlust, immortality, coven leadership, witch curses, vampire hunters).
+  - *Streamer / PG-13 Mode:* Filters explicit adult text while keeping gameplay intact.
+
+### 3.3 Core & Expanded Attributes
+- **Health (0–100%):** Physical vitality; 0% triggers death.
+- **Happiness (0–100%):** Emotional state; prolonged lows trigger depression or risky behavior.
+- **Smarts (0–100%):** Cognitive aptitude; drives grades, STEM/law/med eligibility, and scam resistance.
+- **Looks (0–100%):** Physical attractiveness; affects dating, modeling, acting, and social bias.
+- **Mental Health (0–100%) *(New)*:** Stress, sanity, and trauma resilience. High stress causes burnout, insomnia, or breakdowns.
+- **Charisma (0–100%) *(New)*:** Persuasion, leadership, and social magnetism; critical for politics, sales, cults, and negotiations.
+- **Fame (0–100%):** Public recognition; unlocks endorsements, paparazzi, VIP perks, and cancel-culture risks.
+- **Karma (-100 to +100):** Moral alignment; influences luck, random encounter polarity, and death ribbons.
+
+---
+
+## 4. Complete Feature Specifications (BitLife Parity + Enhancements)
+
+### 4.1 Education, School & Universities *(Expanded)*
+- **Tiers:** Preschool → Elementary → Middle School → High School → Trade School / Community College / University (Public vs. Elite/Ivy League) → Graduate School (Medical, Law, Business/MBA, PhD, Veterinary, Pharmacy, Dental).
+- **K–12 School Life:**
+  - *Academics & Tracks:* Honors/AP/IB programs vs. remedial tracks, study effort slider, **Tutoring**, **Standardized Exams** (SAT/ACT/regional equivalents), **Science Fairs, Spelling Bees & Math Olympiads**, and learning-style/neurodivergence traits.
+  - *Social & Campus Drama:* Cliques (jocks, nerds, populars, rebels, goths), **Class President Elections**, sports teams & band/drama/debate clubs, **School Pranks**, bullying (stand up, report, fight, befriend), teacher favoritism/grudges, parent-teacher conferences, detention, suspension, expulsion, and **GED / Dropout** paths.
+- **University & Grad School:**
+  - *Admissions & Prestige:* University tier (Community, State, Elite/Ivy/Oxbridge) depends on GPA, test scores, extracurriculars, or **Legacy/Donor Bribes**—directly multiplying starting salary and alumni network strength.
+  - *Academic Depth:* **Double Majors & Minors**, **Internships & Co-ops** (which convert into full-time job offers), **Study Abroad** semesters, **Research Assistantships & Published Papers** (unlocking PhD/Medical/Grant tracks), and **Academic Dishonesty** (AI-written essays, exam cheating, bribing professors—with expulsion risk).
+  - *Campus Lifestyle:* Dorms vs. off-campus housing, **Greek Life** (fraternities/sororities with networking perks and hazing risks), campus protests, sports scholarships, and dropping out to launch a startup.
+  - *Tuition & Student Debt:* Merit/athletic/need-based scholarships, subsidized vs. private student loans, **Income-Driven Repayment**, **Public Service Loan Forgiveness**, or loan default/wage garnishment.
+
+### 4.2 Standard & Special Careers (Full Job Pack Parity+)
+Every job includes coworkers, supervisors, performance meters, raises, promotions, workplace romance, HR disputes, and layoffs.
+
+1. **Standard & Corporate Ladders:** 200+ careers across Tech, Healthcare, Finance, Trades, Law, Education, and Service.
+2. **Military:** Army, Navy, Air Force, Marines, Coast Guard (Enlisted & Officer tracks). Deployments with tactical mini-games (minesweeper/defusal/squad tactics), medals, PTSD/injury mechanics, dishonorable discharge, and veteran pensions.
+3. **Actor:** Voice/acting lessons → Extras → Commercials → Soap Operas → Sitcoms → Blockbusters. Auditions, script practice, co-star chemistry, stunts, method acting, awards (Oscars/Emmys).
+4. **Musician & Music Producer:** Instrument/voice lessons → Busking/SoundCloud → Garage Band or Solo (Pop, Rock, Hip-Hop/Rap, Country, EDM, K-Pop) → Record Label contracts vs. Independent. Write/produce albums, world tours, chart rankings, collaborations, and label ownership.
+5. **Pro Athlete & Combat Sports (MMA/Boxing):** School/college scouting → Pro drafts across Football, Basketball, Baseball, Soccer, Hockey, Tennis, Golf, plus **Ultimate Fighter / Boxing** weight-class ladders. Training regimens, PED/doping scandals, injuries, championships, Hall of Fame.
+6. **Model:** Modeling lessons, agency contracts, runway/editorial/commercial gigs, fashion weeks, body/looks maintenance, Supermodel status.
+7. **Astronaut:** Space Camp in youth → STEM degree → Flight School/Space Academy → Technical & Flight training → Orbital missions, satellite repairs, moon/mars expeditions, anomaly discoveries, and Nobel/Medal honors.
+8. **Politician:** School Board → Mayor → Governor → President/Prime Minister. Fundraising, campaign promises, debates, approval ratings, passing/vetoing bills, scandals, impeachment, and term limits.
+9. **Royalty:** Born into or marry into monarchy (country-accurate titles: Duke, Prince, King/Queen, Emperor). Royal duties, public approval, decrees, abdication, or revolution/execution.
+10. **Business & Deep Entrepreneurship Tycoon:**
+    - *Legal & Funding:* Start as Solo Founder, LLC, or C-Corp. Bootstrap from personal savings, take small-business loans, or pitch Angel Investors & VCs (Seed → Series A/B/C) with realistic equity dilution and board pressure.
+    - *Industries:* Tech/SaaS, **AI Lab / Model Startup**, E-Commerce, Food & Beverage Chain, Fashion House, Record Label, Biotech, Manufacturing, Real Estate Firm.
+    - *Operations:* Hire/fire C-Suite (CTO, CFO, CMO) and staff; set salaries, benefits, and Remote vs. Office policies; manage R&D pipelines, product launches, supply chains, marketing budgets, and competitor price wars.
+    - *Corporate Endgame:* Handle PR crises, lawsuits, union strikes, and antitrust probes; acquire competitors, take the company public (**IPO**—making your company tradable on the in-game Stock Market), or pass ownership to your heir.
+11. **Street Hustler:** Busking, panhandling, street scams (three-card monte, fake petitions), pickpocketing, and turf competition.
+12. **Mafia / Organized Crime:** Join Sicilian Mafia, Yakuza, Cartel, Triad, Russian Bratva, or Irish Mob. Earn respect via extortion, smuggling, heist, and hits; rise from Associate → Soldier → Capo → Underboss → Godfather/Boss, or flip as an informant into Witness Protection.
+13. **Dealer (Illicit Empire):** Cultivate/manufacture, set pricing, manage runners, defend turf against rival crews, launder cash through front businesses, and evade DEA/police raids.
+
+### 4.3 Expansion Systems (Full Parity+)
+1. **Personal Finance, Banking, Credit & Taxes *(Expanded)*:**
+   - *Banking & Credit Score (300–850):* Checking, High-Yield Savings, and Money Market accounts; **Credit Cards** (Secured, Cashback, Travel Rewards, Ultra-VIP Black Card) with credit utilization, statement balances, and compounding APR debt. Credit score dynamically gates apartment approvals, loan interest rates, and security clearances.
+   - *Loans & Debt:* Personal loans, Auto loans, Mortgages (Fixed vs. Adjustable-Rate + **Refinancing**), **Payday & Loan-Shark** loans (predatory rates + enforcer/collection risks), Debt Consolidation, and **Chapter 7 / Chapter 13 Bankruptcy**.
+   - *Taxes & Accounting:* Country-accurate progressive Income Tax, Short/Long-Term Capital Gains, Property Tax, Corporate Tax, and Estate/Inheritance Tax. Hire **CPAs / Tax Attorneys** for legal deductions or risk **IRS/Tax Audits** for evasion.
+   - *Insurance & Risk Protection:* Health, Dental, Auto, Homeowners/Renters, Business Liability, and **Life Insurance** (Term vs. Whole—including dark-humor beneficiary/foul-play investigations).
+   - *Retirement & Estate Planning:* 401(k)/IRA/Pension plans with employer matching, early withdrawal penalties, State Pensions, Living Trusts, Prenups, and Conditional Wills.
+2. **Investor & Wealth Management System:**
+   - *Public Equities:* Individual stocks (including player-founded IPOs), index funds/ETFs, dividend stocks, short selling, and margin trading (with Margin Call liquidation risks).
+   - *Fixed Income & Cash:* High-yield savings, CDs, government/corporate bonds, and Treasury bills.
+   - *Crypto & Web3:* Major coins, volatile altcoins/meme coins, staking yields, rug-pulls, exchange hacks, and hardware cold wallets.
+   - *Alternative Investments:* Angel/Venture Capital investing in early-stage NPC or AI startups, Private Equity buyouts, Commodities (Gold, Oil, Lithium), and REITs.
+   - *Wealth & Tax Strategy:* Financial Advisors (with management fees or rare embezzlement events), tax-loss harvesting, offshore tax havens (high savings, IRS audit/prison risk), and insider trading (high reward, SEC prosecution risk).
+3. **Landlord & Real Estate:** Buy residential, commercial, and luxury properties. Screen tenants, set rent, handle repairs/HOA/squatters, evict, renovate & flip, or hire property managers.
+4. **Black Market, Auctions & Museum Curator:** Attend underground auctions, storage-unit bids, and antique dealers to acquire rare art, historical artifacts, gemstones, and contraband. Build and curate a **Personal Museum** with themed wings, security systems (against heists), and ticket revenue.
+5. **Cult Leader:** Found a new movement, design tenets/dress code, build compounds, recruit followers (including celebrities), hold ceremonies, manage communes, and evade IRS/FBI investigations.
+6. **Secret Agent / Spy:** Establish a spy agency or join intelligence services; recruit operatives, train in stealth/hacking/interrogation, run espionage/sabotage/extraction missions, deploy gadgets, and manage double-agent risks.
+7. **Zoo Tycoon:** Purchase land, build biome habitats, acquire/breed exotic animals, hire zookeepers/vets, set ticket prices, pass safety inspections, and handle animal escapes.
+8. **Casino Mogul:** Own and operate casinos; configure table odds (blackjack, roulette, poker, slots), manage VIP comps/whales, hire security to catch card counters, and balance gaming commission audits.
+9. **Motorsport & Racing:** Buy/tune race cars, join street racing circuits or pro motorsport leagues (F1/NASCAR/Rally), hire pit crews, secure sponsors, and risk career-ending crashes.
+10. **Outdoor & Survival:** Camping, hiking, hunting, fishing, wilderness survival mini-games, national park trips, and off-grid homesteading.
+
+### 4.4 Relationships, Family & Pets
+- **Social Graph:** Parents, step-parents, siblings, half-siblings, cousins, spouses, exes, children, grandchildren, friends, best friends, enemies, coworkers, and mentors.
+- **Persistent NPC Memory *(New)*:** NPCs remember specific actions (*"Paid for my surgery"*, *"Cheated on me"*, *"Bullied me in 7th grade"*), triggering callbacks decades later.
+- **Romance & Family:** Dating app (with stat/wealth filters), Matchmaker, Hookups, Ex-reconnection, Marriage, Prenups, Infidelity, Couples Therapy, Divorce/Alimony, Natural conception, IVF, Surrogacy, Adoption, and **Custody Battles**.
+- **Pets:** Shelters, breeders, exotic dealers, and farm livestock (horses, cattle). Feeding, walking, vet care, pet shows, and breeding.
+
+### 4.5 AI, Coding & Tech Ecosystem *(New)*
+A dedicated technology and AI layer woven across Education, Skills, Careers, Business, and Crime:
+- **Learn to Code & AI Literacy:**
+  - *Paths:* Self-taught (interactive online courses, coding bootcamps, open-source projects, hackathons) or formal CS / AI University degrees.
+  - *Trainable Skills:* Software Engineering, AI & Machine Learning, Prompt Engineering / AI Workflows, and Cybersecurity/Hacking.
+- **Use AI in Daily Life, School & Work:**
+  - *School & University:* Use AI as a personal tutor (boosts Smarts/GPA) or cheat on assignments/exams (fast GPA boost, plagiarism/expulsion risk).
+  - *Career Copilot:* Automate routine work tasks to boost job performance and free up Mental Health/energy—or risk disciplinary action at strict employers.
+  - *Creator & Indie Hacker:* Build solo SaaS micro-apps, AI-assisted games, music, or content channels for passive income (with audience backlash or copyright-lawsuit risks).
+  - *AI Trading Bot:* Code or license an algorithmic trading bot for Stocks/Crypto (automates trades with potential alpha—or catastrophic flash-crash losses).
+  - *AI Companion & Wellness:* Use an AI Life Coach/Therapist for stress relief (cheap Mental Health boost, but over-reliance can reduce real-world social skills).
+  - *Cybercrime & Dark AI:* AI deepfake scams, voice-cloning fraud, automated phishing, or corporate data breaches (high payout, FBI cyber-unit risk).
+- **Build an AI Startup:** Found an AI Lab or AI-native SaaS; balance GPU compute costs, data-licensing lawsuits, safety vs. speed trade-offs, and API monetization during AI Boom cycles.
+- **AI Macro-Disruption:** Global AI booms create lucrative AI/Robotics roles while automating routine white-collar jobs, dynamically rewarding players who upskill.
+
+### 4.6 Activities Hub (Complete Parity)
+- **Mind & Body:** Gym, Martial Arts (Karate, Judo, BJJ, Taekwondo, Kung Fu, Muay Thai), Meditation, Library (read books page-by-page or speed-read), Therapy, Long Walk/Hike, Journaling.
+- **Doctor & Appearance:** GP visits, Specialists, Witch Doctor, Rehab (alcohol, drugs, gambling, shopping), Plastic Surgery (Facelift, Lipo, Nose Job, Botox, BBL, Breast Augmentation, Sex Reassignment), Salon & Spa (haircuts, styling, manicures, massages).
+- **Crime & Justice:** Pickpocket, Shoplift, Porch Pirate, Burglary, Grand Theft Auto, Bank Robbery (with disguises & getaway vehicles), Kidnapping, Murder, Hitman. Police chases, trials (Public Defender vs. Celebrity Lawyer), Prison (Min to Supermax, gangs, riots, jobs, contraband, parole, interactive escape mini-games).
+- **Shopping & Lifestyle:** Car/Boat/Plane dealerships, Real Estate brokers, Jewelry/Designer stores, Auctions, Vacations (economy to private jet), Nightlife, Gambling (Blackjack, Slots, Horse Racing, Lottery, Sports Betting), Emigration (Visas, Golden Passport, Illegal crossing).
+
+### 4.7 Adult Life, Milestones & Everyday Realism *(New)*
+Deeper day-to-day adulthood mechanics beyond simple career/marriage checkboxes:
+- **Work-Life Balance & Burnout:** Juggling overtime, commutes, side hustles, and family time. Chronic overwork triggers **Burnout**, insomnia, or relationship neglect; taking sabbaticals or switching to 4-day/remote roles restores Mental Health.
+- **Parenting & Co-Parenting:** Choose parenting styles (Strict, Supportive, Permissive, Tiger Parent, Neglectful), handle toddler/teen crises, school tuition, allowances, and **Divorced Co-Parenting** (custody schedules, child support, step-parent friction).
+- **Sandwich Generation & Elder Care:** Care for aging parents (pay for nursing homes, hire in-home caregivers, move them in—impacting stress and finances—or neglect them for a Karma penalty).
+- **Midlife Crises & Reinvention:** Triggered in ages 38–55 by career stagnation or stress; options to impulse-buy a sports car, quit to travel, start a late-life band/business, or go back to university.
+- **Homeownership & Neighborhood Drama:** Deal with **HOA fines**, noisy neighbors, DIY renovations (with contractor scam risks), natural disasters, and **Roommate/Tenant disputes**.
+- **Adult Social Life & Civic Duties:** Maintain fading childhood friendships (or make new ones at work/hobby clubs), plan **Bachelor/Bachelorette Parties & Weddings**, serve on **Jury Duty**, file/defend **Civil Lawsuits** (defamation, injury, breach of contract), and **Volunteer / Start Charities** (tax write-offs + Karma + Reputation).
+
+---
+
+## 5. Next-Gen Differentiators ("Better Than BitLife")
+
+1. **Dynamic Macro-World & Global Trends Simulation *(Expanded)*:**
+   - *Economic & Cost-of-Living Cycles:* Countries simulate **Booms, Stagnation, Recessions, and Depressions**, **Inflation** (groceries, rent, healthcare), **Interest Rate Hikes** (affecting mortgages & loans), and **Housing Affordability Crises**.
+   - *Modern Work & Lifestyle Trends:* **Remote Work & Digital Nomad Visas** (earn a US/EU tech salary while living cheaply abroad), **Gig Economy** (rideshare, delivery, freelance platforms), and **Return-to-Office (RTO)** mandates.
+   - *Tech, Media & Cultural Waves:* **AI & Robotics Booms**, **Green Energy / EV Transitions**, **Crypto/Meme-Asset Manias**, **Viral Social Media Trends**, and **Cancel Culture / Boycotts** that shift public opinion and brand sponsorships in real time.
+   - *Longevity, Biohacking & Global Shocks:* Wellness/biohacking trends (cryotherapy, longevity clinics, wearable tracking) that extend lifespan for the wealthy, alongside **Pandemics, Supply-Chain Shocks, and Geopolitical Conflicts** that dynamically alter travel, jobs, and markets.
+2. **20+ Trainable Skill Trees (0–100):**
+   - *Coding, Cooking, Public Speaking, Investing, Lockpicking, Persuasion, Medicine, Mechanics, Farming, Writing, Hacking, Survival.*
+   - Skills unlock side-hustles, career shortcuts, and deterministic skill-checks during life events.
+3. **Housing & Living Conditions Spectrum:**
+   - Live with parents, college dorms, shared apartments with **Roommate Drama**, solo rentals, owned estates with **Household Staff** (butlers, chefs, nannies, bodyguards), **Van-Life**, **Off-Grid Homesteading**, or **Homelessness** (shelters, soup kitchens, survival).
+4. **Multi-Generational Dynasty & Trusts:**
+   - Pass down family businesses, museums, zoos, real estate portfolios, heirlooms, and **Family Reputation**. Set up trusts/wills with conditions (e.g., *"Must graduate college to inherit"*).
+5. **Creator Studio & Modding Hub:**
+   - Built-in JSON/visual **Storylet & Career Editor** so players can build and share custom countries, careers, items, and total-conversion packs (e.g., *Medieval Peasant*, *Cyberpunk 2099*).
+6. **Optional Async Multiplayer ("Shared World" & "Dynasty Race"):**
+   - *Shared World:* Friends' characters populate your city as AI-driven NPCs (coworkers, rivals, dates).
+   - *Dynasty Race:* Compete on identical seeded lives to see who achieves the highest net worth, fame, or challenge completion.
+
+---
+
+## 6. Technical & Data Architecture
+
+### 6.1 Storylet Event Engine (JSON Schema)
+Events are declarative storylets evaluated against character flags, NPC memory, and world state:
+```json
+{
+  "id": "evt_bully_hiring_manager",
+  "life_stages": ["young_adulthood", "adulthood"],
+  "cooldown_years": 99,
+  "preconditions": {
+    "flags_all": ["bullied_classmate_youth"],
+    "action_trigger": "job_interview"
+  },
+  "weight": 60,
+  "title": "A Familiar Face",
+  "body": "Sitting across the interview table is {npc.name}—the kid whose lunch money you stole in 6th grade.",
+  "choices": [
+    {
+      "label": "Apologize sincerely",
+      "skill_check": { "charisma": 65 },
+      "effects": { "karma": 10, "npc_relation": 25, "hire_bonus": 20 }
+    },
+    {
+      "label": "Pretend not to recognize them",
+      "effects": { "hire_bonus": -50, "stress": 10 }
+    }
+  ]
+}
+```
+
+### 6.2 Core Engineering Requirements
+- **Local-First Persistence:** SQLite / IndexedDB for instant offline play and zero load times.
+- **Cloud Cross-Save:** Optional encrypted account sync across iOS, Android, and Web.
+- **Deterministic PRNG:** Seeded `xoshiro128**` per life for reproducible challenges and "Time Machine" rollbacks.
+- **Accessibility:** Full VoiceOver/TalkBack support, dynamic font scaling, colorblind-safe palettes, haptic toggles, and 1-handed portrait ergonomics.
+
+---
+
+## 7. UI/UX Architecture & Design System
+
+### 7.1 Design Philosophy & Visual Identity
+- **Ergonomic 1-Handed Mobile First:** Portrait-locked on mobile (responsive multi-column layout on Tablet/Web/Desktop) with all primary actions anchored in the lower thumb zone.
+- **Tactile Card-and-Feed Clarity:** Crisp, high-legibility journal feed inspired by *BitLife*'s clean aesthetic, upgraded with modern typography, color-coded stat deltas (`+5 Smarts`, `-10 Stress`), and **zero-clutter contextual bottom sheets** so players never lose their place in the Life Journal.
+- **Dynamic Character Portrait:** Expressive avatar that visibly ages from infant to elder and reflects hairstyles, plastic surgery, mood, health, outfits (business suit, prison jumpsuit, royal crown, astronaut suit), and **Streamer / PG-13 Mode** filtering.
+
+### 7.2 Persistent Top HUD & World Ticker
+- **Header Bar:** Dynamic Portrait, Name, Age (plus Season in Quarterly Mode), Country Flag, Occupation/School badge, and **Cash + Net Worth** pill.
+- **World Trend Ticker *(New)*:** Compact live pill below the header showing active macro-conditions (e.g., `📈 AI Boom • Recession Risk • Inflation 4.1%`)—tappable to open the **World News & Trends** sheet.
+- **Stat Bar Dock:** 4 primary bars always visible (**Health, Happiness, Smarts, Looks**), with a quick swipe/tap to expand the 4 secondary bars (**Mental Health, Charisma, Fame, Karma**).
+
+### 7.3 Complete 5-Tab Navigation & Screen Map
+Every system in Sections 4 & 5 maps cleanly into 5 bottom-dock tabs:
+
+1. **Life (Home Journal)**
+   - Chronological, filterable Life Feed (Milestones, Career, Finance, Drama, World News).
+   - Centerpiece **Age Up (+1 Yr / +1 Qtr)** floating CTA button flanked by **Time Machine (Undo)** and **Quick-Action Chips** (contextual shortcuts like *Study*, *Use AI Copilot*, *Work Harder*, *Pay Bills*).
+2. **Occupation (School, Career, Business & AI)**
+   - *School & University View:* GPA bar, Major/Minor, Study Effort slider, **AI Tutor / AI Cheat** toggle, Standardized Exams, Clubs, Greek Life, Internships, and Student Loan tracker.
+   - *Career & Special Careers View:* Corporate ladder, Military, Fame (Actor/Musician/Athlete/Model), Politics, Astronaut, Mafia/Dealer, Gig Work, and **Work-Life Balance / Burnout** meter.
+   - *Business Tycoon View:* Company Org Chart, Cap Table & VC Rounds, R&D/Marketing/Supply sliders, and **IPO / Stock Ticker** status.
+   - *Skills & AI Lab:* 20+ Skill Trees (Coding, AI/ML, Prompting, etc.) + **AI Copilot & Trading Bot** controls.
+3. **Assets (Finance, Portfolio & Property)**
+   - *Personal Finance Hub:* Checking/Savings, **Credit Score Gauge (300–850)**, Credit Cards, Mortgages/Loans, **Tax & CPA Summary** (with IRS audit alerts), Insurance policies, 401(k)/Retirement, and Wills/Trusts.
+   - *Investor Portfolio:* Live sparkline charts for Stocks, ETFs, Crypto, VC/Angel deals, Commodities, and REITs.
+   - *Property & Living:* Current Living Situation (Parents/Dorm/Roommates/Homeless/Estate), Landlord Tenant Manager, Vehicles/Boats/Planes, and **Personal Museum & Heirlooms**.
+4. **Relationships (People, Pets & Legacy)**
+   - Categorized list (Parents/Elders, Partner/Exes, Children/Co-Parenting, Friends, Coworkers, Pets) with quick-interact sheets.
+   - *NPC Memory Sheet:* Displays Personality Traits, Relationship Meter, and **Memory Log** of past favors/betrayals.
+   - *Interactive Family Tree:* Pinch-to-zoom multi-generational lineage viewer.
+5. **Activities (Lifestyle, Empires & Mod Hub)**
+   - *Mind, Body & Wellness:* Gym, Martial Arts, Library, Meditation, Therapy, Biohacking, Doctor/Witch Doctor/Plastic Surgery/Rehab/Salon.
+   - *Love & Family Planning:* Dating App (with stat/wealth filters), Matchmaker, Hookup, IVF/Surrogacy/Adoption.
+   - *Crime & Justice:* Street Crime, Bank Robbery, Mafia/Dealer ops, Courtroom & Prison dashboard.
+   - *Empires & Lifestyle:* Casino, Racing, Zoo, Cult, Spy Agency, Outdoor/Survival, Shopping/Auctions, Travel/Emigration, Volunteering/Lawsuits, **World News**, and **Storylet Mod Studio**.
+
+### 7.4 Decision Modals, Mini-Games & End-of-Life Summary
+- **Causal Storylet Modals:** Present clear choices with optional skill-check badges (`[Charisma 65+]`), AI-assist options, and subtle indicators when a choice is triggered by an **NPC Memory** or **World Trend**.
+- **Tactile Mini-Games:** Fast, optional 15-second mini-games for Prison Escapes, Military Deployments, Bank Robberies, Motorsport Racing, and Surgery/Hacking.
+- **Death & Legacy Screen:** Custom Tombstone & Epitaph, Cause of Death, Funeral Attendance (driven by NPC relationships), **Lifetime Net Worth & Happiness Sparkline**, **Ribbon/Archetype Badge**, Achievements, and **"Continue as Child"** / **"Replay Seed"** buttons.
+
+### 7.5 Themes, Audio & Accessibility
+- **Themes:** Crisp Light (classic), Dark Mode, OLED Pitch Black, and Retro Paper; custom accent themes in Supporter Edition.
+- **Accessibility:** Full VoiceOver/TalkBack screen-reader labels, dynamic font scaling, colorblind-safe stat indicators (icons + percentages, not color alone), and toggleable haptics/SFX.
+
+---
+
+## 8. Ethical Monetization, LiveOps & KPIs
+
+### 8.1 Monetization (Player-First)
+- **Free Tier (100% Complete Core Game):** Every career, expansion system, and life path is playable free. Supported by optional rewarded ads (e.g., *"Watch ad for a second chance at a prison escape"*). **Zero forced interstitial ads.**
+- **Supporter Edition (One-Time $9.99):** Permanently removes all ads, unlocks Custom Life Creator, Time Machine (undo 1 year), Quarterly Time Mode, and Custom UI Themes.
+- **Major Thematic Expansions (Optional):** Large alternate-universe overhauls (e.g., *Historical Eras: Ancient Rome to 1920s*, *Sci-Fi Space Colony*)—never piecemeal job paywalls.
+
+### 8.2 LiveOps & Target KPIs
+- **LiveOps:** Weekly Seeded Global Challenges, Seasons with community goals, and monthly free storylet drops.
+- **KPIs:** D1 Retention > 45%, D7 > 22%, D30 > 10%; Avg Session 12–18 min; Event Repeat Rate < 5% per 80-year life; Store Rating > 4.6★.
+
+---
+
+## 9. Phased Roadmap
+
+| Phase | Milestone | Scope |
+| :--- | :--- | :--- |
+| **Phase 1: Core Engine & MVP** | Playable Cradle-to-Grave | Storylet engine, 8 stats, annual/quarterly aging, education, 100+ careers, relationships, crime/prison, real estate, 750+ causal storylets, heir continuation. |
+| **Phase 2: Full BitLife Parity+** | All Special Careers & Expansions | Actor, Musician/Producer, Athlete/MMA, Model, Astronaut, Mafia, Dealer, Politician, Royalty, Business, Investor, Landlord, Black Market/Museum, Cult, Spy, Zoo, Casino, Racing, Outdoor. |
+| **Phase 3: Next-Gen & Modding** | Differentiation & Scale | Dynamic Macro-Economy, NPC Memory Graph, 20+ Skill Trees, Housing/Survival Spectrum, Storylet Mod Studio & Community Hub, Async Shared-World Multiplayer. |
+
+---
+
+## 10. Risks & Mitigations
+- **Content Fatigue:** Mitigate via modular storylet templates, cooldowns, causal memory callbacks, and community mod packs.
+- **Late-Game Economy Exploits:** Mitigate with progressive tax brackets, market volatility, inflation, audit/SEC risks, and lifestyle upkeep.
+- **App Store Compliance:** Maintain clear 17+ age rating for mature themes alongside an optional **PG-13 / Streamer Mode** toggle.

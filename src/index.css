@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root,
+[data-theme="light"] {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --border-hairline: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-primary: #0f766e;
+  --accent-primary-hover: #0d5e58;
+  --accent-primary-fg: #ffffff;
+  --accent-soft: #ccfbf1;
+  --accent-soft-fg: #115e59;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-hover: #334155;
+  --border-hairline: #1f2937;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #0d9488;
+  --accent-primary-fg: #042f2e;
+  --accent-soft: #134e4a;
+  --accent-soft-fg: #99f6e4;
+}
+
+[data-theme="oled"] {
+  --bg-canvas: #000000;
+  --bg-surface: #0a0a0c;
+  --bg-subtle: #141418;
+  --bg-hover: #1f2026;
+  --border-hairline: #1f1f26;
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --accent-primary: #2dd4bf;
+  --accent-primary-hover: #14b8a6;
+  --accent-primary-fg: #042f2e;
+  --accent-soft: #113a36;
+  --accent-soft-fg: #99f6e4;
+}
+
+[data-theme="paper"] {
+  --bg-canvas: #f4efe6;
+  --bg-surface: #fcfaf5;
+  --bg-subtle: #eae2d3;
+  --bg-hover: #dfd4c1;
+  --border-hairline: #d6cbb8;
+  --text-primary: #241f18;
+  --text-secondary: #53493c;
+  --text-muted: #756857;
+  --accent-primary: #8c2d19;
+  --accent-primary-hover: #702312;
+  --accent-primary-fg: #fcfaf5;
+  --accent-soft: #f2ded8;
+  --accent-soft-fg: #6b2111;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+.font-serif-editorial {
+  font-family: "Source Serif 4", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
